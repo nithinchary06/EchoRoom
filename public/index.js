@@ -19,11 +19,14 @@ const S = {
   newRoomType:   'private',
   membersPanelOpen: false,
   countdownTimer: null,
+  shouldReconnect: false,
 };
 
 
 //websocket
 function wsConnect() {
+  S.shouldReconnect = true;
+  S.wsReady = false;
   setConnStatus('connecting');
   const ws = new WebSocket(WS_URL);
   S.ws = ws;
@@ -44,10 +47,13 @@ function wsConnect() {
 
   ws.onclose = () => {
     S.wsReady = false;
+    if (!S.shouldReconnect) return;
     setConnStatus('disconnected');
     const delay = Math.min(1000 * 2 ** S.reconnectCount, 16000);
     S.reconnectCount++;
-    S.reconnectTimer = setTimeout(wsConnect, delay);
+    S.reconnectTimer = setTimeout(() => {
+      if (S.shouldReconnect) wsConnect();
+    }, delay);
   };
 
   ws.onerror = () => ws.close();
@@ -104,7 +110,7 @@ function handleServer(msg) {
       if (S.currentRoomId && S.rooms[S.currentRoomId]) {
         S.roomMembers[S.currentRoomId] = msg.members;
         S.rooms[S.currentRoomId].memberCount = Object.keys(msg.members).length;
-        appendSystemMsg(`${esc(msg.username)} joined the room`);
+        appendSystemMsg(`${msg.username} joined the room`);
         renderMembersList();
       }
       break;
@@ -114,7 +120,7 @@ function handleServer(msg) {
       if (S.currentRoomId && S.rooms[S.currentRoomId]) {
         S.roomMembers[S.currentRoomId] = msg.members || S.roomMembers[S.currentRoomId];
         if (S.roomMembers[S.currentRoomId]) delete S.roomMembers[S.currentRoomId][msg.userId];
-        appendSystemMsg(`${esc(msg.username)} left the room`);
+        appendSystemMsg(`${msg.username} left the room`);
         renderMembersList();
       }
       break;
@@ -159,7 +165,7 @@ function goToLobby() {
   const name = document.getElementById('usernameInput').value.trim();
   if (!name) { toast('Enter a display name first', true); return; }
   S.username = name;
-  document.getElementById("lobbyUsername").value = name;
+  document.getElementById('lobbyUsername').textContent = name;
   S.userId   = 'u_' + Math.random().toString(36).substr(2, 9);
   showConnStatus();
   wsConnect();
@@ -168,8 +174,9 @@ function goToLobby() {
 }
 
 function logout() {
-  if (S.ws) S.ws.close();
+  S.shouldReconnect = false;
   clearTimeout(S.reconnectTimer);
+  if (S.ws) S.ws.close();
   S.ws = null; S.wsReady = false;
   S.rooms = {}; S.roomMessages = {}; S.roomMembers = {};
   S.currentRoomId = null;
@@ -186,14 +193,6 @@ function quickJoin() {
   S.userId   = 'u_' + Math.random().toString(36).substr(2, 9);
   showConnStatus();
   wsConnect();
-  const orig = handleServer;
-  function waitAuth(msg) {
-    if (msg.type === 'auth_ok') {
-      wsSend({ type: 'join_room', roomId });
-    }
-    orig(msg);
-  }
-  S._quickJoinRoom = roomId;
   showScreen('lobby');
   updateLobbyUI();
   const t = setInterval(() => {
@@ -209,6 +208,8 @@ function setRoomType(type) {
   S.newRoomType = type;
   document.getElementById('tabPrivate').classList.toggle('active', type === 'private');
   document.getElementById('tabGroup').classList.toggle('active', type === 'group');
+  document.getElementById('tabPrivate').setAttribute('aria-pressed', String(type === 'private'));
+  document.getElementById('tabGroup').setAttribute('aria-pressed', String(type === 'group'));
 }
 
 function createRoom() {
@@ -384,7 +385,16 @@ function updateLobbyUI() {
     const mc = room.memberCount || Object.keys(S.roomMembers[room.id] || {}).length || 1;
     const card = document.createElement('div');
     card.className = 'room-card';
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('aria-label', 'Open room ' + room.name);
     card.onclick = () => wsSend({ type: 'join_room', roomId: room.id });
+    card.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        card.click();
+      }
+    });
     card.innerHTML = `
       <div class="rc-header">
         <div class="rc-name">${esc(room.name)}</div>
