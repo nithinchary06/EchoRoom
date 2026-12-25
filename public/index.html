@@ -1,179 +1,301 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PhantomChat</title>
-    <link rel="stylesheet" href="index.css">
-</head>
-<body>
-
-<!-- Connection status indicator -->
-<div id="connStatus" class="connecting hidden">
-  <div id="connDot"></div>
-  <span id="connLabel">connecting</span>
-</div>
-
-<div class="app">
-
-  <!-- LANDING -->
-  <div class="screen active" id="landing">
-    <div class="logo-wrap"><div class="logo">PHANTOM</div></div>
-    <p class="tagline">Vanish in 24h</p>
-
-    <div class="field-wrap">
-      <label class="field-label">Your display name</label>
-      <input type="text" id="usernameInput" placeholder="enter alias..." maxlength="20" autocomplete="off" />
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EchoRoom</title>
+    <link rel="stylesheet" href="index.css" />
+  </head>
+  <body>
+    <!-- Connection status indicator -->
+    <div id="connStatus" class="connecting hidden">
+      <div id="connDot"></div>
+      <span id="connLabel">connecting</span>
     </div>
 
-    <div class="btn-row">
-      <button class="btn btn-primary" id="enterBtn" onclick="goToLobby()">Enter Lobby</button>
-    </div>
+    <div class="app">
+      <!-- LANDING -->
+      <div class="screen active" id="landing">
+        <div class="logo-wrap"><div class="logo">ECHO ROOM</div></div>
+        <p class="tagline">Vanish in 24h</p>
 
-    <div class="divider"><span>or join directly with room ID</span></div>
+        <div class="field-wrap">
+          <label class="field-label">Your display name</label>
+          <input
+            type="text"
+            id="usernameInput"
+            placeholder="enter alias..."
+            maxlength="20"
+            autocomplete="off"
+          />
+        </div>
 
-    <div class="join-row">
-      <input type="text" id="quickJoinInput" placeholder="paste room ID..." autocomplete="off" />
-      <button class="btn btn-secondary" onclick="quickJoin()">Join →</button>
-    </div>
-  </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="enterBtn" onclick="goToLobby()">
+            Enter Lobby
+          </button>
+        </div>
 
-  <!-- main  -->
-  <div class="screen" id="lobby">
-    <div class="lobby-header">
-      <div class="logo" style="font-size:1.4rem">PHANTOM</div>
-      <div class="user-badge" onclick="logout()">
-        <div class="avatar" id="lobbyAvatar">?</div>
-        <span class="username" id="lobbyUsername">anon</span>
-        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color:var(--muted)"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        <div class="divider"><span>or join directly with room ID</span></div>
+
+        <div class="join-row">
+          <input
+            type="text"
+            id="quickJoinInput"
+            placeholder="paste room ID..."
+            autocomplete="off"
+          />
+          <button class="btn btn-secondary" onclick="quickJoin()">
+            Join →
+          </button>
+        </div>
       </div>
-    </div>
 
-    <div class="lobby-body">
-      <!-- Create room -->
-      <div>
-        <p class="section-label">Create New Room</p>
-        <div class="create-card">
-          <div class="tabs">
-            <button class="tab active" id="tabPrivate" onclick="setRoomType('private')">Private (2 people)</button>
-            <button class="tab" id="tabGroup" onclick="setRoomType('group')">Group (unlimited)</button>
+      <!-- main  -->
+      <div class="screen" id="lobby">
+        <div class="lobby-header">
+          <div class="logo" style="font-size: 1.4rem">PHANTOM</div>
+          <div class="user-badge" onclick="logout()">
+            <div class="avatar" id="lobbyAvatar">?</div>
+            <span class="username" id="lobbyUsername">anon</span>
+            <svg
+              width="10"
+              height="10"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              style="color: var(--muted)"
+            >
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
           </div>
-          <div class="create-row">
-            <div class="field-wrap" style="align-items:flex-start">
-              <label class="field-label">Room name (optional)</label>
-              <input type="text" id="newRoomName" placeholder="my secret chat..." maxlength="40" />
+        </div>
+
+        <div class="lobby-body">
+          <!-- Create room -->
+          <div>
+            <p class="section-label">Create New Room</p>
+            <div class="create-card">
+              <div class="tabs">
+                <button
+                  class="tab active"
+                  id="tabPrivate"
+                  onclick="setRoomType('private')"
+                >
+                  Private (2 people)
+                </button>
+                <button
+                  class="tab"
+                  id="tabGroup"
+                  onclick="setRoomType('group')"
+                >
+                  Group (unlimited)
+                </button>
+              </div>
+              <div class="create-row">
+                <div class="field-wrap" style="align-items: flex-start">
+                  <label class="field-label">Room name (optional)</label>
+                  <input
+                    type="text"
+                    id="newRoomName"
+                    placeholder="my secret chat..."
+                    maxlength="40"
+                  />
+                </div>
+                <button class="btn btn-primary" onclick="createRoom()">
+                  Create →
+                </button>
+              </div>
             </div>
-            <button class="btn btn-primary" onclick="createRoom()">Create →</button>
+          </div>
+
+          <!-- My rooms -->
+          <div>
+            <p class="section-label">My Active Rooms</p>
+            <div class="rooms-grid" id="myRoomsGrid">
+              <div class="empty-state">
+                <p>No rooms yet.<br />Create one above.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Join by ID -->
+          <div>
+            <p class="section-label">Join a Room by ID</p>
+            <div class="join-row" style="max-width: 100%">
+              <input
+                type="text"
+                id="joinRoomInput"
+                placeholder="paste room ID to join..."
+                autocomplete="off"
+              />
+              <button class="btn btn-secondary" onclick="joinById()">
+                Join →
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- My rooms -->
-      <div>
-        <p class="section-label">My Active Rooms</p>
-        <div class="rooms-grid" id="myRoomsGrid">
-          <div class="empty-state"><p>No rooms yet.<br>Create one above.</p></div>
+      <!-- CHAT-->
+      <div class="screen" id="chat">
+        <div class="expiry-bar">
+          <div class="expiry-fill" id="expiryFill" style="width: 100%"></div>
+        </div>
+        <div class="chat-header">
+          <div class="ch-left">
+            <div class="ch-name" id="chatRoomName">Room</div>
+            <div class="ch-meta">
+              <span class="badge badge-private" id="chatRoomBadge"
+                >Private</span
+              >
+              <div class="countdown">
+                <div class="dot-live"></div>
+                <span id="chatCountdown">--:--:--</span>
+              </div>
+            </div>
+          </div>
+          <div class="ch-right">
+            <button class="icon-btn" onclick="showRoomInfo()" title="Room Info">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 16v-4M12 8h.01" />
+              </svg>
+            </button>
+            <button class="icon-btn" onclick="toggleMembers()" title="Members">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
+              </svg>
+            </button>
+            <button class="icon-btn" onclick="leaveRoom(false)" title="Leave">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="chat-body">
+          <div class="messages-area" id="messagesArea"></div>
+          <div class="members-panel" id="membersPanel">
+            <p class="section-label">Members</p>
+            <div id="membersList"></div>
+          </div>
+        </div>
+        <div class="chat-input-area">
+          <div class="input-wrap">
+            <textarea
+              class="chat-input"
+              id="chatInput"
+              rows="1"
+              placeholder="send a message..."
+              onkeydown="handleKey(event)"
+              oninput="autoResize(this)"
+            ></textarea>
+          </div>
+          <button class="send-btn" onclick="sendMessage()">
+            <svg viewBox="0 0 24 24">
+              <path d="M2 21l21-9L2 3v7l15 2-15 2z" />
+            </svg>
+          </button>
         </div>
       </div>
+    </div>
+    <!-- .app -->
 
-      <!-- Join by ID -->
-      <div>
-        <p class="section-label">Join a Room by ID</p>
-        <div class="join-row" style="max-width:100%">
-          <input type="text" id="joinRoomInput" placeholder="paste room ID to join..." autocomplete="off" />
-          <button class="btn btn-secondary" onclick="joinById()">Join →</button>
+    <!-- ═══ MODAL: Room Created ═══ -->
+    <div class="modal-overlay" id="modalCreated">
+      <div class="modal">
+        <h2>Room Created!</h2>
+        <p>
+          Share this ID with people you want to invite. The room self-destructs
+          in 24 hours.
+        </p>
+        <div class="modal-field">
+          <label>Room ID — share this</label>
+          <div class="copy-row">
+            <input type="text" id="createdRoomIdInput" readonly />
+            <button class="copy-btn" onclick="copyId('createdRoomIdInput')">
+              Copy
+            </button>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button
+            class="btn btn-secondary"
+            onclick="closeModal('modalCreated')"
+          >
+            Later
+          </button>
+          <button class="btn btn-primary" onclick="enterPendingRoom()">
+            Enter Room →
+          </button>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- CHAT-->
-  <div class="screen" id="chat">
-    <div class="expiry-bar"><div class="expiry-fill" id="expiryFill" style="width:100%"></div></div>
-    <div class="chat-header">
-      <div class="ch-left">
-        <div class="ch-name" id="chatRoomName">Room</div>
-        <div class="ch-meta">
-          <span class="badge badge-private" id="chatRoomBadge">Private</span>
-          <div class="countdown"><div class="dot-live"></div><span id="chatCountdown">--:--:--</span></div>
+    <!-- MODAL: Room Info -->
+    <div class="modal-overlay" id="modalInfo">
+      <div class="modal">
+        <h2 id="infoName">Room Info</h2>
+        <div class="modal-field">
+          <label>Room ID (share to invite)</label>
+          <div class="copy-row">
+            <input type="text" id="infoIdInput" readonly />
+            <button class="copy-btn" onclick="copyId('infoIdInput')">
+              Copy
+            </button>
+          </div>
+        </div>
+        <div class="info-row">
+          <span
+            >Type: <b id="infoType" style="color: var(--accent2)">—</b></span
+          >
+          <span
+            >Members:
+            <b id="infoMembers" style="color: var(--accent2)">—</b></span
+          >
+          <span
+            >Expires:
+            <b id="infoExpiry" style="color: var(--accent3)">—</b></span
+          >
+        </div>
+        <div class="modal-actions">
+          <button
+            class="btn btn-danger"
+            id="deleteRoomBtn"
+            onclick="deleteRoom()"
+          >
+            Delete Room
+          </button>
+          <button class="btn btn-primary" onclick="closeModal('modalInfo')">
+            Close
+          </button>
         </div>
       </div>
-      <div class="ch-right">
-        <button class="icon-btn" onclick="showRoomInfo()" title="Room Info">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-        </button>
-        <button class="icon-btn" onclick="toggleMembers()" title="Members">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
-        </button>
-        <button class="icon-btn" onclick="leaveRoom(false)" title="Leave">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
-        </button>
-      </div>
     </div>
-    <div class="chat-body">
-      <div class="messages-area" id="messagesArea"></div>
-      <div class="members-panel" id="membersPanel">
-        <p class="section-label">Members</p>
-        <div id="membersList"></div>
-      </div>
-    </div>
-    <div class="chat-input-area">
-      <div class="input-wrap">
-        <textarea class="chat-input" id="chatInput" rows="1" placeholder="send a message..."
-          onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
-      </div>
-      <button class="send-btn" onclick="sendMessage()">
-        <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
-      </button>
-    </div>
-  </div>
 
-</div><!-- .app -->
+    <div class="toast" id="toast"></div>
 
-<!-- ═══ MODAL: Room Created ═══ -->
-<div class="modal-overlay" id="modalCreated">
-  <div class="modal">
-    <h2>Room Created!</h2>
-    <p>Share this ID with people you want to invite. The room self-destructs in 24 hours.</p>
-    <div class="modal-field">
-      <label>Room ID — share this</label>
-      <div class="copy-row">
-        <input type="text" id="createdRoomIdInput" readonly />
-        <button class="copy-btn" onclick="copyId('createdRoomIdInput')">Copy</button>
-      </div>
-    </div>
-    <div class="modal-actions">
-      <button class="btn btn-secondary" onclick="closeModal('modalCreated')">Later</button>
-      <button class="btn btn-primary" onclick="enterPendingRoom()">Enter Room →</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL: Room Info -->
-<div class="modal-overlay" id="modalInfo">
-  <div class="modal">
-    <h2 id="infoName">Room Info</h2>
-    <div class="modal-field">
-      <label>Room ID (share to invite)</label>
-      <div class="copy-row">
-        <input type="text" id="infoIdInput" readonly />
-        <button class="copy-btn" onclick="copyId('infoIdInput')">Copy</button>
-      </div>
-    </div>
-    <div class="info-row">
-      <span>Type: <b id="infoType" style="color:var(--accent2)">—</b></span>
-      <span>Members: <b id="infoMembers" style="color:var(--accent2)">—</b></span>
-      <span>Expires: <b id="infoExpiry" style="color:var(--accent3)">—</b></span>
-    </div>
-    <div class="modal-actions">
-      <button class="btn btn-danger" id="deleteRoomBtn" onclick="deleteRoom()">Delete Room</button>
-      <button class="btn btn-primary" onclick="closeModal('modalInfo')">Close</button>
-    </div>
-  </div>
-</div>
-
-<div class="toast" id="toast"></div>
-
-<script src="index.js"></script>
-</body>
+    <script src="index.js"></script>
+  </body>
 </html>
