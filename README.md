@@ -1,36 +1,58 @@
-# PhantomChat — Full Stack
+# EchoRoom
 
-Real-time ephemeral chat over WebSocket. Private (2-person) and Group (unlimited) rooms that **self-destruct in 24 hours**.
+A lightweight, real-time chat app for conversations that do not need a permanent archive. Create a room, invite people with a short code, and let the room expire after 24 hours.
 
-## Project Structure
+## What it does
 
-```
-phantom-chat/
-├── server.js          ← Node.js WebSocket + Express server
-├── package.json
-└── public/
-    └── index.html 
-    |___index.css    ← Frontend 
-```
+- **Private rooms** for up to two people.
+- **Group rooms** for larger conversations.
+- **Shareable room codes** so guests can join without creating an account.
+- **Live messaging** over WebSockets.
+- **Room expiry** after 24 hours, with the option for the creator to delete a room sooner.
 
-## Run Locally
+## Run locally
+
+Requires Node.js 18 or later.
 
 ```bash
 npm install
 npm start
-# → http://localhost:3000
 ```
 
-## Env Variables
+Open [http://localhost:3000](http://localhost:3000).
 
-| Variable | Default | Notes |
-|---|---|---|
-| PORT | 3000 | Set automatically by hosting platforms |
+For development with automatic server restarts:
 
-## User Interaface
-<img width="2730" height="1836" alt="ui1" src="https://github.com/user-attachments/assets/e08486ec-1831-402f-947d-6e1c5c269bd8" />
-<img width="2730" height="1836" alt="ui2" src="https://github.com/user-attachments/assets/3614d984-23e3-4c20-bd21-6b9956e15277" />
-<img width="2730" height="1836" alt="ui3" src="https://github.com/user-attachments/assets/bebd74c9-8519-42d7-9cd7-7cd9ad6a3f3a" />
-<img width="2730" height="1836" alt="ui4" src="https://github.com/user-attachments/assets/31563635-eb96-4f0d-a160-d498cc24b15d" />
+```bash
+npm run dev
+```
 
+## Project structure
 
+```text
+EchoRoom/
+├── server.js
+├── package.json
+├── package-lock.json
+└── public/
+    ├── index.html
+    ├── index.css
+    └── index.js
+```
+
+## How room expiry works
+
+Rooms and messages are held in the server's memory and are removed when the room expires or the server process stops. This version does not use a persistent database. A server restart therefore clears all active rooms and messages.
+
+## Important limitations
+
+- A display name is not an authenticated account.
+- Anyone with a room code can attempt to join until the room expires or reaches its member limit.
+- Messages are not end-to-end encrypted. Do not use this version for sensitive or confidential conversations.
+- Because room state is in memory, this version is intended for learning, demos and small deployments rather than horizontally scaled production use.
+
+## Environment
+
+| Variable | Default | Purpose |
+|---|---:|---|
+| `PORT` | `3000` | HTTP and WebSocket server port |
