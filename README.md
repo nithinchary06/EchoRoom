@@ -26,3 +26,5 @@ npm start
 | Variable | Default | Notes                                  |
 | -------- | ------- | -------------------------------------- |
 | PORT     | 3000    | Set automatically by hosting platforms |
+
+Sucessfully deployed using render :https://echoroom-h60q.onrender.com/
