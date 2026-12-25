@@ -266,7 +266,7 @@ app.get('*',(_, res) => res.sendFile(path.join(__dirname, 'public', 'index.html'
 
 //server
 server.listen(PORT, () => {
-  console.log(`PhantomChat running → http://localhost:${PORT}`);
+  console.log(`EchoRoom running → http://localhost:${PORT}`);
   // console.log(`   WebSocket path : ws://localhost:${PORT}/ws`);
   // console.log(`   Health check: http://localhost:${PORT}/health\n`);
 });
