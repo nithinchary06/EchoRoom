@@ -1,179 +1,280 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PhantomChat</title>
-    <link rel="stylesheet" href="index.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f4ef">
+  <meta name="description" content="A quieter place to talk. Create a room, invite people and let the conversation disappear after 24 hours.">
+  <title>EchoRoom — temporary chat rooms</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
 </head>
 <body>
-
-<!-- Connection status indicator -->
-<div id="connStatus" class="connecting hidden">
-  <div id="connDot"></div>
-  <span id="connLabel">connecting</span>
-</div>
-
-<div class="app">
-
-  <!-- LANDING -->
-  <div class="screen active" id="landing">
-    <div class="logo-wrap"><div class="logo">PHANTOM</div></div>
-    <p class="tagline">Vanish in 24h</p>
-
-    <div class="field-wrap">
-      <label class="field-label">Your display name</label>
-      <input type="text" id="usernameInput" placeholder="enter alias..." maxlength="20" autocomplete="off" />
-    </div>
-
-    <div class="btn-row">
-      <button class="btn btn-primary" id="enterBtn" onclick="goToLobby()">Enter Lobby</button>
-    </div>
-
-    <div class="divider"><span>or join directly with room ID</span></div>
-
-    <div class="join-row">
-      <input type="text" id="quickJoinInput" placeholder="paste room ID..." autocomplete="off" />
-      <button class="btn btn-secondary" onclick="quickJoin()">Join →</button>
-    </div>
+  <div id="connStatus" class="connecting hidden" role="status" aria-live="polite">
+    <span id="connDot" aria-hidden="true"></span>
+    <span id="connLabel">Connecting</span>
   </div>
 
-  <!-- main  -->
-  <div class="screen" id="lobby">
-    <div class="lobby-header">
-      <div class="logo" style="font-size:1.4rem">PHANTOM</div>
-      <div class="user-badge" onclick="logout()">
-        <div class="avatar" id="lobbyAvatar">?</div>
-        <span class="username" id="lobbyUsername">anon</span>
-        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color:var(--muted)"><path d="M18 6L6 18M6 6l12 12"/></svg>
-      </div>
-    </div>
+  <main class="app">
+    <!-- Welcome -->
+    <section class="screen active landing-screen" id="landing" aria-labelledby="welcomeTitle">
+      <div class="landing-shell">
+        <div class="landing-story">
+          <a class="brand" href="#" aria-label="EchoRoom home">
+            <span class="brand-symbol" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none">
+                <path d="M5.5 16.2a10.5 10.5 0 1 1 3.2 7.5L4 25l1.2-4.5a10.4 10.4 0 0 1 .3-4.3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M11 16h10M16 11v10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span class="logo">EchoRoom</span>
+          </a>
 
-    <div class="lobby-body">
-      <!-- Create room -->
-      <div>
-        <p class="section-label">Create New Room</p>
-        <div class="create-card">
-          <div class="tabs">
-            <button class="tab active" id="tabPrivate" onclick="setRoomType('private')">Private (2 people)</button>
-            <button class="tab" id="tabGroup" onclick="setRoomType('group')">Group (unlimited)</button>
-          </div>
-          <div class="create-row">
-            <div class="field-wrap" style="align-items:flex-start">
-              <label class="field-label">Room name (optional)</label>
-              <input type="text" id="newRoomName" placeholder="my secret chat..." maxlength="40" />
+          <div class="landing-copy">
+            <p class="eyebrow"><span class="eyebrow-line"></span> Conversation, without the clutter</p>
+            <h1 id="welcomeTitle">A room for the things <em>worth saying.</em></h1>
+            <p class="landing-description">Make a space, bring your people, and talk freely. Every room has a 24-hour life — the conversation stays in the moment.</p>
+
+            <div class="principles">
+              <div class="principle">
+                <span class="principle-number">01</span>
+                <div><strong>Make it yours</strong><span>Private rooms for two, or a group for everyone.</span></div>
+              </div>
+              <div class="principle">
+                <span class="principle-number">02</span>
+                <div><strong>Bring people in</strong><span>Share one room code. No account needed.</span></div>
+              </div>
+              <div class="principle">
+                <span class="principle-number">03</span>
+                <div><strong>Leave less behind</strong><span>Rooms and messages disappear after 24 hours.</span></div>
+              </div>
             </div>
-            <button class="btn btn-primary" onclick="createRoom()">Create →</button>
+          </div>
+
+          <p class="landing-footnote">A little less history. A little more presence.</p>
+        </div>
+
+        <section class="entry-panel" aria-labelledby="entryTitle">
+          <div class="entry-panel-top">
+            <span class="panel-index">START HERE</span>
+            <span class="panel-mark" aria-hidden="true">↗</span>
+          </div>
+          <div>
+            <h2 id="entryTitle">Come on in.</h2>
+            <p class="panel-description">Choose a name to get started. You can change it next time.</p>
+          </div>
+
+          <div class="field-wrap">
+            <label class="field-label" for="usernameInput">Your display name</label>
+            <input type="text" id="usernameInput" placeholder="How should people know you?" maxlength="20" autocomplete="nickname">
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" id="enterBtn" type="button" onclick="goToLobby()">Enter EchoRoom <span aria-hidden="true">↗</span></button>
+          </div>
+
+          <div class="divider"><span>or join a conversation</span></div>
+
+          <div class="field-wrap">
+            <label class="field-label" for="quickJoinInput">Room code</label>
+            <div class="join-row">
+              <input type="text" id="quickJoinInput" placeholder="Paste your room code" autocomplete="off" spellcheck="false">
+              <button class="btn btn-secondary" type="button" onclick="quickJoin()">Join</button>
+            </div>
+          </div>
+
+          <p class="entry-footnote"><span class="tiny-lock" aria-hidden="true">⌁</span> No sign-up. No profile to maintain.</p>
+        </section>
+      </div>
+    </section>
+
+    <!-- Lobby -->
+    <section class="screen lobby-screen" id="lobby" aria-label="Your rooms">
+      <header class="lobby-header">
+        <div class="topbar-inner">
+          <a class="brand brand-compact" href="#" aria-label="EchoRoom home" onclick="event.preventDefault(); showScreen('lobby')">
+            <span class="brand-symbol" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none">
+                <path d="M5.5 16.2a10.5 10.5 0 1 1 3.2 7.5L4 25l1.2-4.5a10.4 10.4 0 0 1 .3-4.3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M11 16h10M16 11v10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span class="logo">EchoRoom</span>
+          </a>
+
+          <button class="user-badge" type="button" onclick="logout()" aria-label="Sign out">
+            <span class="avatar" id="lobbyAvatar">?</span>
+            <span class="user-badge-copy"><span class="user-caption">SIGNED IN AS</span><span class="username" id="lobbyUsername">anon</span></span>
+            <svg class="logout-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="lobby-body">
+        <div class="lobby-intro">
+          <p class="eyebrow"><span class="eyebrow-line"></span> Your little corner of the internet</p>
+          <h1>Your conversations</h1>
+          <p>Pick up where you left off, or start something new.</p>
+        </div>
+
+        <div class="lobby-layout">
+          <div class="lobby-main">
+            <section class="lobby-section" aria-labelledby="createHeading">
+              <div class="section-heading">
+                <div><p class="section-kicker">MAKE A SPACE</p><h2 id="createHeading">Start a conversation</h2></div>
+                <span class="section-count">01 / CREATE</span>
+              </div>
+              <div class="create-card">
+                <div class="tabs" role="group" aria-label="Choose room type">
+                  <button class="tab active" id="tabPrivate" type="button" onclick="setRoomType('private')" aria-pressed="true">
+                    <span class="tab-title">Private</span><span class="tab-detail">Just two people</span>
+                  </button>
+                  <button class="tab" id="tabGroup" type="button" onclick="setRoomType('group')" aria-pressed="false">
+                    <span class="tab-title">Group</span><span class="tab-detail">Bring everyone</span>
+                  </button>
+                </div>
+                <div class="create-row">
+                  <div class="field-wrap">
+                    <label class="field-label" for="newRoomName">Give it a name <span>(optional)</span></label>
+                    <input type="text" id="newRoomName" placeholder="e.g. Friday plans" maxlength="40">
+                  </div>
+                  <button class="btn btn-primary" type="button" onclick="createRoom()">Create room <span aria-hidden="true">↗</span></button>
+                </div>
+                <p class="form-hint">Every room and its messages expire 24 hours after creation.</p>
+              </div>
+            </section>
+
+            <section class="lobby-section rooms-section" aria-labelledby="roomsHeading">
+              <div class="section-heading">
+                <div><p class="section-kicker">BACK TO IT</p><h2 id="roomsHeading">Active rooms</h2></div>
+                <span class="section-count">02 / YOUR SPACES</span>
+              </div>
+              <div class="rooms-grid" id="myRoomsGrid">
+                <div class="empty-state"><span class="empty-state-mark" aria-hidden="true">✳</span><p>No rooms just yet.</p><span>Create one above or join with a code.</span></div>
+              </div>
+            </section>
+          </div>
+
+          <aside class="lobby-aside">
+            <section class="join-card" aria-labelledby="joinHeading">
+              <span class="aside-icon" aria-hidden="true">↗</span>
+              <p class="section-kicker">HAVE AN INVITE?</p>
+              <h2 id="joinHeading">Join a room</h2>
+              <p class="aside-description">Someone shared a room code with you? Enter it here and you’re in.</p>
+              <div class="field-wrap">
+                <label class="field-label" for="joinRoomInput">Room code</label>
+                <input type="text" id="joinRoomInput" placeholder="XXXXXX-XXXX" autocomplete="off" spellcheck="false">
+              </div>
+              <button class="btn btn-secondary btn-block" type="button" onclick="joinById()">Join conversation <span aria-hidden="true">→</span></button>
+            </section>
+
+            <section class="privacy-note">
+              <span class="privacy-mark" aria-hidden="true">24h</span>
+              <div><strong>Here for a good time.</strong><p>Rooms are temporary by design. Make the most of the conversation while it’s here.</p></div>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chat -->
+    <section class="screen chat-screen" id="chat" aria-label="Chat room">
+      <div class="expiry-bar" aria-label="Room lifetime"><div class="expiry-fill" id="expiryFill" style="width:100%"></div></div>
+      <header class="chat-header">
+        <div class="chat-header-inner">
+          <div class="ch-left">
+            <button class="back-to-lobby" type="button" onclick="leaveRoom(false)" aria-label="Leave room and return to lobby">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 12H5m7 7-7-7 7-7"/></svg>
+            </button>
+            <div class="room-heading">
+              <div class="ch-name" id="chatRoomName">Room</div>
+              <div class="ch-meta">
+                <span class="badge badge-private" id="chatRoomBadge">Private</span>
+                <span class="countdown"><span class="dot-live" aria-hidden="true"></span><span id="chatCountdown">--:--:--</span> left</span>
+              </div>
+            </div>
+          </div>
+          <div class="ch-right">
+            <button class="icon-btn" type="button" onclick="showRoomInfo()" title="Room info" aria-label="Room info">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+            </button>
+            <button class="icon-btn" type="button" onclick="toggleMembers()" title="Members" aria-label="Show members">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M20 8v6m-3-3h6"/></svg>
+            </button>
           </div>
         </div>
+      </header>
+
+      <div class="chat-body">
+        <div class="messages-area" id="messagesArea" role="log" aria-live="polite" aria-relevant="additions"></div>
+        <aside class="members-panel" id="membersPanel" aria-label="Room members">
+          <div class="members-panel-heading"><p class="section-kicker">IN THE ROOM</p><span class="members-close" onclick="toggleMembers()" aria-label="Close members panel">×</span></div>
+          <div id="membersList"></div>
+        </aside>
       </div>
 
-      <!-- My rooms -->
-      <div>
-        <p class="section-label">My Active Rooms</p>
-        <div class="rooms-grid" id="myRoomsGrid">
-          <div class="empty-state"><p>No rooms yet.<br>Create one above.</p></div>
+      <div class="chat-input-area">
+        <div class="composer-meta"><span>MESSAGE</span><span>Enter to send · Shift + Enter for a new line</span></div>
+        <div class="composer-row">
+          <div class="input-wrap">
+            <textarea class="chat-input" id="chatInput" rows="1" placeholder="Write something…" onkeydown="handleKey(event)" oninput="autoResize(this)" aria-label="Message"></textarea>
+          </div>
+          <button class="send-btn" type="button" onclick="sendMessage()" aria-label="Send message">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6l.1 6.5 11.1 1.9-11.1 1.9-.1 6.5Z"/></svg>
+          </button>
         </div>
       </div>
+    </section>
+  </main>
 
-      <!-- Join by ID -->
-      <div>
-        <p class="section-label">Join a Room by ID</p>
-        <div class="join-row" style="max-width:100%">
-          <input type="text" id="joinRoomInput" placeholder="paste room ID to join..." autocomplete="off" />
-          <button class="btn btn-secondary" onclick="joinById()">Join →</button>
+  <!-- Room created -->
+  <div class="modal-overlay" id="modalCreated" role="dialog" aria-modal="true" aria-labelledby="createdTitle">
+    <div class="modal">
+      <div class="modal-symbol" aria-hidden="true">✳</div>
+      <p class="section-kicker">YOUR ROOM IS READY</p>
+      <h2 id="createdTitle">A space of your own.</h2>
+      <p>Share this code with the people you want in the room. It will be here for the next 24 hours.</p>
+      <div class="modal-field">
+        <label for="createdRoomIdInput">Room code</label>
+        <div class="copy-row">
+          <input type="text" id="createdRoomIdInput" readonly>
+          <button class="copy-btn" type="button" onclick="copyId('createdRoomIdInput')">Copy code</button>
         </div>
       </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" type="button" onclick="closeModal('modalCreated')">Stay here</button>
+        <button class="btn btn-primary" type="button" onclick="enterPendingRoom()">Enter room <span aria-hidden="true">→</span></button>
+      </div>
     </div>
   </div>
 
-  <!-- CHAT-->
-  <div class="screen" id="chat">
-    <div class="expiry-bar"><div class="expiry-fill" id="expiryFill" style="width:100%"></div></div>
-    <div class="chat-header">
-      <div class="ch-left">
-        <div class="ch-name" id="chatRoomName">Room</div>
-        <div class="ch-meta">
-          <span class="badge badge-private" id="chatRoomBadge">Private</span>
-          <div class="countdown"><div class="dot-live"></div><span id="chatCountdown">--:--:--</span></div>
+  <!-- Room information -->
+  <div class="modal-overlay" id="modalInfo" role="dialog" aria-modal="true" aria-labelledby="infoName">
+    <div class="modal">
+      <p class="section-kicker">ROOM DETAILS</p>
+      <h2 id="infoName">Room info</h2>
+      <div class="modal-field">
+        <label for="infoIdInput">Room code</label>
+        <div class="copy-row">
+          <input type="text" id="infoIdInput" readonly>
+          <button class="copy-btn" type="button" onclick="copyId('infoIdInput')">Copy code</button>
         </div>
       </div>
-      <div class="ch-right">
-        <button class="icon-btn" onclick="showRoomInfo()" title="Room Info">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-        </button>
-        <button class="icon-btn" onclick="toggleMembers()" title="Members">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
-        </button>
-        <button class="icon-btn" onclick="leaveRoom(false)" title="Leave">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
-        </button>
+      <div class="info-row">
+        <span>Type <b id="infoType">—</b></span>
+        <span>Members <b id="infoMembers">—</b></span>
+        <span>Expires <b id="infoExpiry">—</b></span>
       </div>
-    </div>
-    <div class="chat-body">
-      <div class="messages-area" id="messagesArea"></div>
-      <div class="members-panel" id="membersPanel">
-        <p class="section-label">Members</p>
-        <div id="membersList"></div>
+      <div class="modal-actions">
+        <button class="btn btn-danger" id="deleteRoomBtn" type="button" onclick="deleteRoom()">Delete room</button>
+        <button class="btn btn-primary" type="button" onclick="closeModal('modalInfo')">Done</button>
       </div>
-    </div>
-    <div class="chat-input-area">
-      <div class="input-wrap">
-        <textarea class="chat-input" id="chatInput" rows="1" placeholder="send a message..."
-          onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
-      </div>
-      <button class="send-btn" onclick="sendMessage()">
-        <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
-      </button>
     </div>
   </div>
 
-</div><!-- .app -->
-
-<!-- ═══ MODAL: Room Created ═══ -->
-<div class="modal-overlay" id="modalCreated">
-  <div class="modal">
-    <h2>Room Created!</h2>
-    <p>Share this ID with people you want to invite. The room self-destructs in 24 hours.</p>
-    <div class="modal-field">
-      <label>Room ID — share this</label>
-      <div class="copy-row">
-        <input type="text" id="createdRoomIdInput" readonly />
-        <button class="copy-btn" onclick="copyId('createdRoomIdInput')">Copy</button>
-      </div>
-    </div>
-    <div class="modal-actions">
-      <button class="btn btn-secondary" onclick="closeModal('modalCreated')">Later</button>
-      <button class="btn btn-primary" onclick="enterPendingRoom()">Enter Room →</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL: Room Info -->
-<div class="modal-overlay" id="modalInfo">
-  <div class="modal">
-    <h2 id="infoName">Room Info</h2>
-    <div class="modal-field">
-      <label>Room ID (share to invite)</label>
-      <div class="copy-row">
-        <input type="text" id="infoIdInput" readonly />
-        <button class="copy-btn" onclick="copyId('infoIdInput')">Copy</button>
-      </div>
-    </div>
-    <div class="info-row">
-      <span>Type: <b id="infoType" style="color:var(--accent2)">—</b></span>
-      <span>Members: <b id="infoMembers" style="color:var(--accent2)">—</b></span>
-      <span>Expires: <b id="infoExpiry" style="color:var(--accent3)">—</b></span>
-    </div>
-    <div class="modal-actions">
-      <button class="btn btn-danger" id="deleteRoomBtn" onclick="deleteRoom()">Delete Room</button>
-      <button class="btn btn-primary" onclick="closeModal('modalInfo')">Close</button>
-    </div>
-  </div>
-</div>
-
-<div class="toast" id="toast"></div>
-
-<script src="index.js"></script>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="index.js"></script>
 </body>
 </html>
