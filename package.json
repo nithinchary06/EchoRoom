@@ -1,7 +1,7 @@
 {
-  "name": "phantom-chat",
+  "name": "echoroom",
   "version": "2.0.0",
-  "description": "Ephemeral private & group chat rooms — self-destruct in 24h",
+  "description": "Temporary private and group chat rooms with a 24-hour lifetime",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
